@@ -24,7 +24,7 @@ export function Page({ id, eyebrow, title, subtitle, actions, hero, children }: 
         <div className="page-in">
           <div className="page-head">
             <div>
-              {eyebrow && <span style={{ fontSize: '13px' }} className="eyebrow">{eyebrow}</span>}
+              {eyebrow && <span style={{ fontSize: '28px' }} className="eyebrow">{eyebrow}</span>}
               <h1 className="display">{title}</h1>
               {subtitle && <p className="hero-subtitle">{subtitle}</p>}
             </div>
@@ -116,6 +116,49 @@ export function CategoryBreakdown({ data = D.categories, label, limit }: { data?
       <div className="donut-wrap"><Donut data={data} label={label} /></div>
       <ul className="cat-list">{data.slice(0, limit).map((c) => <li key={c.name}><i style={{ background: c.color }} />{c.name}<b>{c.pct ?? fmt(c.value, whole)}</b></li>)}</ul>
     </>
+  )
+}
+
+/* Spending this month, as budget rows sorted by how close each is to its limit. */
+export function BudgetPaceCard({ budgets = D.budgets, spentTotal, onEditBudgets, onViewAll }: {
+  budgets?: D.Budget[]; spentTotal?: number; onEditBudgets?: () => void; onViewAll?: () => void
+}) {
+  const rows = [...budgets].sort((a, b) => b.spent / b.limit - a.spent / a.limit)
+  const spent = budgets.reduce((s, b) => s + b.spent, 0)
+  const limit = budgets.reduce((s, b) => s + b.limit, 0)
+  const all = spentTotal ?? D.categories.reduce((s, c) => s + c.value, 0)
+  return (
+    <section className="card pace-card">
+      <header className="pace-head">
+        <h3>Spending this month</h3>
+        {onEditBudgets && <button className="link sm" onClick={onEditBudgets}>Edit budgets</button>}
+      </header>
+      <div className="pace-kpi">
+        <h2 className="money">{fmt(spent, whole)}</h2>
+        <span className="muted">of {fmt(limit, whole)} budgeted</span>
+      </div>
+      <ul className="pace-list">
+        {rows.map((b) => {
+          const over = b.spent > b.limit
+          return (
+            <li key={b.name} className={over ? 'over' : ''}>
+              <span className="pace-name">{b.name}</span>
+              <span className="pace-amt">
+                <em>{over ? `${fmt(b.spent - b.limit, whole)} over` : `${fmt(b.limit - b.spent, whole)} left`}</em>
+                {fmt(b.spent, whole)} <span>/ {fmt(b.limit, whole)}</span>
+              </span>
+              <div className="pace-track" role="progressbar" aria-label={`${b.name} budget used`} aria-valuemin={0} aria-valuemax={b.limit} aria-valuenow={b.spent}>
+                <div className={`pace-fill ${over ? 'over' : ''}`} style={{ width: `${Math.min(100, (b.spent / b.limit) * 100)}%` }} />
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      <footer className="pace-foot">
+        <span>All spending <b>{fmt(all, whole)}</b>, incl. housing</span>
+        {onViewAll && <button className="link sm" onClick={onViewAll}>View transactions</button>}
+      </footer>
+    </section>
   )
 }
 
