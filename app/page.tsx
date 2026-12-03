@@ -8,6 +8,7 @@ import {
   Page, Section, HeroStats, Stat, sparkOf, MerchantIcon, TxRow, TxList, BillList, CategoryBreakdown,
   BankCard, Tabs, Modal, Toast, Empty, Bars, Ring, Tips, whole, total,
 } from '@/components/shared'
+import { AccountCard } from '@/components/account-card'
 
 const { fmt } = D
 
@@ -33,12 +34,7 @@ export default function OverviewPage() {
       {/* 1 · Accounts */}
       <div className="grid acct-row">
         {D.accounts.filter((a) => a.id !== 'cc').map((a) => (
-          <button key={a.id} className={`card acct-tile ${acct === a.id ? 'sel' : ''}`} onClick={() => setAcct(a.id)}>
-            <div className="row between"><span className="muted">{a.name}</span><Delta value={a.change} /></div>
-            <span className="acct-no"><Icon name="bank" size={14} />{a.number}</span>
-            <h2 className="money">{fmt(a.balance)}</h2>
-            <Sparkline values={D.savingsGrowth.map((p, j) => p.value * (1 + Math.sin(j * 1.3 + a.balance) * 0.025))} color={a.color} width={220} height={34} />
-          </button>
+          <AccountCard key={a.id} account={a} selected={acct === a.id} onSelect={() => setAcct(a.id)} />
         ))}
         <div className="card offer">
           <span className="offer-tag">For you</span>
