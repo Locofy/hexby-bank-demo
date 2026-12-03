@@ -24,7 +24,7 @@ export function Page({ id, eyebrow, title, subtitle, actions, hero, children }: 
         <div className="page-in">
           <div className="page-head">
             <div>
-              {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+              {eyebrow && <span style={{ fontSize: '13px' }} className="eyebrow">{eyebrow}</span>}
               <h1 className="display">{title}</h1>
               {subtitle && <p className="hero-subtitle">{subtitle}</p>}
             </div>
