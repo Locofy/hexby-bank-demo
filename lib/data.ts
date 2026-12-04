@@ -108,6 +108,10 @@ export const budgets: Budget[] = [
   { name: 'Entertainment', spent: 92, limit: 200 },
 ]
 
+export type BudgetPeriod = { month: string; day: number; days: number }
+/* Where the demo's budget month stands (its data runs through November). */
+export const budgetPeriod: BudgetPeriod = { month: 'Nov', day: 22, days: 30 }
+
 export const goals: Goal[] = [
   { name: 'Japan trip', saved: 4200, target: 6000, due: 'Apr 2027', icon: 'plane' },
   { name: 'Emergency fund', saved: 21500, target: 25000, due: 'Feb 2027', icon: 'shield' },

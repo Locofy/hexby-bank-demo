@@ -1,12 +1,12 @@
 'use client'
 
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
 import * as D from '@/lib/data'
 import { Icon, Card, Delta, Segmented, Progress, Avatar, LineChart, Sparkline, Donut, Toggle } from '@/components/ui'
 import {
   Page, Section, HeroStats, Stat, sparkOf, MerchantIcon, TxRow, TxList, BillList, CategoryBreakdown,
-  BankCard, Tabs, Modal, Toast, Empty, Bars, Ring, Tips, whole, total,
+  BankCard, Tabs, Modal, Toast, Empty, Bars, Ring, Tips, whole, total, BudgetPaceCard,
 } from '@/components/shared'
 import { AccountCard } from '@/components/account-card'
 
@@ -27,9 +27,22 @@ export default function OverviewPage() {
   const go = (p: string) => router.push(p === 'overview' ? '/' : `/${p}`)
   const [range, setRange] = useState('30D')
   const [acct, setAcct] = useState('chk')
+  const qaRef = useRef<HTMLDivElement>(null)
+  const [qaEdge, setQaEdge] = useState({ start: true, end: false })
+  const qaSync = () => {
+    const el = qaRef.current
+    if (!el) return
+    setQaEdge({ start: el.scrollLeft <= 2, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 })
+  }
+  const qaScroll = (dir: 1 | -1) => qaRef.current?.scrollBy({ left: dir * qaRef.current.clientWidth * 0.8, behavior: 'smooth' })
+  useEffect(() => {
+    qaSync()
+    window.addEventListener('resize', qaSync)
+    return () => window.removeEventListener('resize', qaSync)
+  }, [])
   return (
     <Page id="overview" eyebrow={`Good morning, ${D.user.name.split(' ')[0]}`} title={fmt(total)} subtitle={<><Delta value={4.2} /> this month · total balance across {D.accounts.length} accounts</>}
-      actions={<><button className="btn soft" onClick={() => go('payments')}><Icon name="arrowUp" size={15} />Send money</button><button className="btn glass" onClick={() => go('payments')}><Icon name="arrowDown" size={15} />Request payment</button></>}>
+      actions={<><button className="btn glass" onClick={() => go('payments')}><Icon name="arrowDown" size={15} />Request payment</button><button className="btn soft" onClick={() => go('payments')}><Icon name="arrowUp" size={15} />Send money</button></>}>
 
       {/* 1 · Accounts */}
       <div className="grid acct-row">
@@ -40,13 +53,18 @@ export default function OverviewPage() {
           <span className="offer-tag">For you</span>
           <b className="offer-title">LSG Business Checking</b>
           <p className="offer-text">Keep payroll and invoices separate. No monthly fee for 12 months.</p>
-          <button className="btn ghost sm offer-btn" onClick={() => go('accounts')}>Learn more</button>
+          <button className="btn offer-btn" onClick={() => go('accounts')}>Learn more<Icon name="arrowRight" size={15} /></button>
         </div>
       </div>
 
       {/* 2 · Quick actions */}
-      <Section title="Quick actions" action={<button className="link sm">Customise</button>}>
-        <div className="qa-grid">
+      <Section title="Quick actions" action={
+        <div className="qa-nav">
+          <button className="link sm">Customise</button>
+          <button className="icon-btn light qa-arrow prev" aria-label="Previous actions" disabled={qaEdge.start} onClick={() => qaScroll(-1)}><Icon name="chevron" size={16} /></button>
+          <button className="icon-btn light qa-arrow" aria-label="Next actions" disabled={qaEdge.end} onClick={() => qaScroll(1)}><Icon name="chevron" size={16} /></button>
+        </div>}>
+        <div className="qa-grid qa-carousel" ref={qaRef} onScroll={qaSync}>
           {quickActions.map(([i, l, p]) => (
             <button key={l} className="qa" style={{ '--qa': qaHue[l] ?? '#e5484d' } as CSSProperties} onClick={() => go(p)}><span><Icon name={i} size={18} /></span>{l}</button>
           ))}
@@ -60,9 +78,7 @@ export default function OverviewPage() {
           <LineChart data={range === '1Y' ? D.portfolio.map((p) => ({ ...p, value: p.value + 70000 })) : range === '7D' ? D.balanceTrend.slice(-7) : D.balanceTrend}
             series={[{ key: 'value', color: 'var(--brand-2)' }]} height={220} />
         </Card>
-        <Card title="Spending this month">
-          <CategoryBreakdown limit={4} />
-        </Card>
+        <BudgetPaceCard onEditBudgets={() => go('payments')} onViewAll={() => go('transactions')} />
       </div>
 
       {/* 4 · Activity */}

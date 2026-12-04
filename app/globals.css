@@ -918,3 +918,52 @@ html, body { background: #fdfbfa; }
 /* Soft CTA: coral-tinted button, reads as the main action without shouting */
 .btn.soft { background: #fce8e8; color: var(--brand); border: 1px solid #f5c6c7; box-shadow: none; }
 .btn.soft:hover { background: #f9dada; border-color: #efaeb0; color: var(--brand-hover); }
+
+/* Overview offer CTA: filled primary button */
+.offer .offer-btn { height: 38px; padding: 0 16px; font-size: 13.5px; border-radius: 10px; gap: 8px; }
+.offer .offer-btn svg { transition: transform .15s; }
+.offer .offer-btn:hover svg { transform: translateX(2px); }
+
+/* Quick actions carousel */
+.qa-nav { display: flex; align-items: center; gap: 8px; }
+.qa-nav .link { margin-right: 4px; }
+.qa-arrow { width: 32px; height: 32px; }
+.qa-arrow.prev svg { transform: rotate(180deg); }
+.qa-arrow:disabled { opacity: .4; cursor: default; pointer-events: none; }
+.qa-grid.qa-carousel { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - 50px) / 6); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px 1px 6px; margin: -2px -1px -6px; }
+.qa-carousel::-webkit-scrollbar { display: none; }
+.qa-carousel > .qa { scroll-snap-align: start; }
+@media (max-width: 1100px) { .qa-grid.qa-carousel { grid-auto-columns: calc((100% - 30px) / 4); grid-template-columns: none; } }
+@media (max-width: 700px) { .qa-grid.qa-carousel { grid-auto-columns: calc((100% - 20px) / 3); grid-template-columns: none; } }
+
+/* Spending this month: budget pace card (Overview) */
+.pace-card { align-self: stretch; display: flex; flex-direction: column; gap: 16px; }
+.main-split:has(> .pace-card) { align-items: stretch; }
+.pace-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pace-head h3 { margin: 0; font-size: 13px; font-weight: 500; color: var(--muted); font-family: var(--display); }
+.pace-card .link { padding: 0; }
+.pace-lead { display: flex; flex-direction: column; gap: 4px; }
+.pace-lead h2 { font-size: 34px; font-weight: 700; margin: 0; line-height: 1.05; }
+.pace-lead p { margin: 0; font-size: 13px; color: var(--muted); }
+.pace-lead p b { color: var(--ink); font-weight: 600; }
+.pace-bar { position: relative; padding-bottom: 20px; }
+.pace-track { display: flex; gap: 2px; height: 14px; border-radius: 4px; overflow: hidden; background: var(--panel-2); }
+.pace-track i { display: block; height: 100%; transform-origin: left; animation: pace-grow .5s cubic-bezier(.2, .7, .2, 1) both; }
+.pace-today { position: absolute; top: -4px; bottom: 14px; width: 2px; margin-left: -1px; background: var(--ink); border-radius: 1px; }
+.pace-today span { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--muted); white-space: nowrap; }
+.pace-alert { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--brand-soft); font-size: 13px; }
+.pace-alert svg { flex: none; color: var(--red); }
+.pace-alert b { font-weight: 600; }
+.pace-alert.ok { background: #ecfdf3; } .pace-alert.ok svg { color: var(--green); }
+.pace-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px 16px; margin: 0; padding: 0; list-style: none; }
+.pace-keys li { display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; }
+.pace-keys i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.pace-keys span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pace-keys b { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted); }
+.pace-keys li.over b { color: var(--red); }
+.pace-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.pace-foot > span { min-width: 0; }
+.pace-foot .link { flex: none; white-space: nowrap; }
+.pace-foot b { color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 600; }
+@keyframes pace-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .pace-track i { animation: none; } }

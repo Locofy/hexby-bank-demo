@@ -24,7 +24,7 @@ export function Page({ id, eyebrow, title, subtitle, actions, hero, children }: 
         <div className="page-in">
           <div className="page-head">
             <div>
-              {eyebrow && <span style={{ fontSize: '13px' }} className="eyebrow">{eyebrow}</span>}
+              {eyebrow && <span style={{ fontSize: '28px', fontWeight: '700' }} className="eyebrow">{eyebrow}</span>}
               <h1 className="display">{title}</h1>
               {subtitle && <p className="hero-subtitle">{subtitle}</p>}
             </div>
@@ -116,6 +116,69 @@ export function CategoryBreakdown({ data = D.categories, label, limit }: { data?
       <div className="donut-wrap"><Donut data={data} label={label} /></div>
       <ul className="cat-list">{data.slice(0, limit).map((c) => <li key={c.name}><i style={{ background: c.color }} />{c.name}<b>{c.pct ?? fmt(c.value, whole)}</b></li>)}</ul>
     </>
+  )
+}
+
+/* Spending this month: leads with what is left to spend, a daily allowance and one stacked bar with today marked. */
+const budgetTone = (name: string) => D.categories.find((c) => c.name === name)?.color ?? '#d6c7c2'
+
+export function BudgetPaceCard({ budgets = D.budgets, spentTotal, period = D.budgetPeriod, onEditBudgets, onViewAll }: {
+  budgets?: D.Budget[]; spentTotal?: number; period?: D.BudgetPeriod; onEditBudgets?: () => void; onViewAll?: () => void
+}) {
+  const spent = budgets.reduce((s, b) => s + b.spent, 0)
+  const limit = budgets.reduce((s, b) => s + b.limit, 0)
+  const left = limit - spent
+  const daysLeft = Math.max(1, period.days - period.day)
+  const scale = Math.max(limit, spent)
+  const over = budgets.filter((b) => b.spent > b.limit).sort((a, b) => (b.spent - b.limit) - (a.spent - a.limit))
+  const all = spentTotal ?? D.categories.reduce((s, c) => s + c.value, 0)
+  return (
+    <section className="card pace-card">
+      <header className="pace-head">
+        <h3>Spending this month</h3>
+        {onEditBudgets && <button className="link sm" onClick={onEditBudgets}>Edit budgets</button>}
+      </header>
+      <div className="pace-lead">
+        <h2 className={`money ${left < 0 ? 'neg' : ''}`}>{fmt(Math.abs(left), whole)} {left < 0 ? 'over' : 'left'}</h2>
+        <p>
+          {left > 0
+            ? <>About <b>{fmt(left / daysLeft, whole)} a day</b> for the {daysLeft} days left. {fmt(spent, whole)} of {fmt(limit, whole)} spent.</>
+            : <>{fmt(spent, whole)} spent of {fmt(limit, whole)} with {daysLeft} days to go.</>}
+        </p>
+      </div>
+      <div className="pace-bar">
+        <div className="pace-track" role="img" aria-label={`${fmt(spent, whole)} of ${fmt(limit, whole)} budget used`}>
+          {budgets.map((b) => <i key={b.name} title={`${b.name} ${fmt(b.spent, whole)}`} style={{ width: `${(b.spent / scale) * 100}%`, background: budgetTone(b.name) }} />)}
+        </div>
+        <div className="pace-today" style={{ left: `${(period.day / period.days) * (limit / scale) * 100}%` }}><span>{period.month} {period.day}</span></div>
+      </div>
+      {over.length ? (
+        <div className="pace-alert">
+          <Icon name="bell" size={16} />
+          <span>{over.length === 1
+            ? <><b>{over[0].name}</b> is {fmt(over[0].spent - over[0].limit, whole)} over its {fmt(over[0].limit, whole)} budget</>
+            : <><b>{over.map((o) => o.name).join(', ')}</b> are {fmt(over.reduce((s, o) => s + o.spent - o.limit, 0), whole)} over in total</>}</span>
+        </div>
+      ) : (
+        <div className="pace-alert ok"><Icon name="check" size={16} /><span>Every category is inside its budget</span></div>
+      )}
+      <ul className="pace-keys">
+        {budgets.map((b) => {
+          const o = b.spent > b.limit
+          return (
+            <li key={b.name} className={o ? 'over' : ''}>
+              <i style={{ background: budgetTone(b.name) }} />
+              <span>{b.name}</span>
+              <b>{o ? `${fmt(b.spent - b.limit, whole)} over` : `${fmt(b.limit - b.spent, whole)} left`}</b>
+            </li>
+          )
+        })}
+      </ul>
+      <footer className="pace-foot">
+        <span>With housing <b>{fmt(all, whole)}</b> spent</span>
+        {onViewAll && <button className="link sm" onClick={onViewAll}>View transactions</button>}
+      </footer>
+    </section>
   )
 }
 
