@@ -918,3 +918,8 @@ html, body { background: #fdfbfa; }
 /* Soft CTA: coral-tinted button, reads as the main action without shouting */
 .btn.soft { background: #fce8e8; color: var(--brand); border: 1px solid #f5c6c7; box-shadow: none; }
 .btn.soft:hover { background: #f9dada; border-color: #efaeb0; color: var(--brand-hover); }
+
+/* ---- Standalone component renders (Hexby): white surface ---- */
+:is(.section, .page-hero):not(.page *) { background: #fff; padding: 20px 24px; }
+:is(.card, .offer, .goal, .loan):not(.page *, .card *, .modal *, .app *) { background: #fff; }
+body:not(:has(.page, .app)) { background: #fff; }

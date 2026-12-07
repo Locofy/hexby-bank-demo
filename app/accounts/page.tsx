@@ -8,6 +8,8 @@ import {
   Page, Section, HeroStats, Stat, sparkOf, MerchantIcon, TxRow, TxList, BillList, CategoryBreakdown,
   BankCard, Tabs, Modal, Toast, Empty, Bars, Ring, Tips, whole, total,
 } from '@/components/shared'
+import { AccountDetails } from '@/components/account-details'
+import { DocumentsTable } from '@/components/documents-table'
 
 const { fmt } = D
 
@@ -16,10 +18,8 @@ const { fmt } = D
    ===================================================================== */
 export default function AccountsPage() {
   const [sel, setSel] = useState(D.accounts[1])
-  const [kind, setKind] = useState('All')
   const history = D.savingsGrowth.map((p) => ({ ...p, value: (p.value / 52000) * Math.abs(sel.balance) }))
   const acctTx = D.transactions.filter((t) => (sel.id === 'cc' ? t.account.includes('Card') : t.account === 'Everyday Checking')).slice(0, 5)
-  const docs = D.documents.filter((d) => kind === 'All' || d.kind === kind)
   return (
     <Page id="accounts" eyebrow={`${D.user.name} · Personal`} title="Accounts" subtitle="Balances, details and documents for every account you hold."
       actions={<button className="btn bright"><Icon name="plus" size={15} />Open an account</button>}>
@@ -42,11 +42,7 @@ export default function AccountsPage() {
           <div className="chart-kpi"><h2 className="money">{fmt(sel.balance)}</h2><Delta value={sel.change} /><span className="muted">{sel.name}</span></div>
           <LineChart data={history} series={[{ key: 'value', color: 'var(--brand-2)' }]} height={230} />
         </Card>
-        <Card title="Account details" action={<button className="link sm">Copy</button>}>
-          <dl className="details">
-            {[['Account holder', D.user.name], ['Account number', sel.number], ['Routing number', '•••• 0219'], ['Type', sel.type], ['Opened', 'March 14, 2021'], ['Statements', 'Monthly · e-delivery']].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
-          </dl>
-        </Card>
+        <AccountDetails account={sel} />
       </div>
 
       {/* 3 · Activity */}
@@ -55,25 +51,7 @@ export default function AccountsPage() {
       </Card>
 
       {/* 4 · Documents */}
-      <Card className="flush" title="Statements & documents" action={<Tabs tabs={['All', 'Statements', 'Tax', 'Notices', 'Agreements']} value={kind} onChange={setKind} />}>
-        {docs.length ? (
-          <table className="table">
-            <thead><tr><th>Name</th><th>Type</th><th>Account</th><th>Date</th><th className="r">Size</th><th /></tr></thead>
-            <tbody>
-              {docs.map((d) => (
-                <tr key={d.name}>
-                  <td><div className="row gap"><span className="file-ic">PDF</span><b>{d.name}</b>{d.isNew && <span className="pill brand">New</span>}</div></td>
-                  <td><span className="pill">{d.kind}</span></td>
-                  <td className="muted">{d.account}</td>
-                  <td className="muted">{d.date}</td>
-                  <td className="r muted">{d.size}</td>
-                  <td className="r"><button className="icon-btn light" aria-label={`Download ${d.name}`}><Icon name="download" size={15} /></button></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : <Empty icon="folder" title="No documents" text="Nothing of this type yet." />}
-      </Card>
+      <DocumentsTable />
     </Page>
   )
 }

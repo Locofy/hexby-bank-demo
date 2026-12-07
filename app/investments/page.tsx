@@ -8,13 +8,14 @@ import {
   Page, Section, HeroStats, Stat, sparkOf, MerchantIcon, TxRow, TxList, BillList, CategoryBreakdown,
   BankCard, Tabs, Modal, Toast, Empty, Bars, Ring, Tips, whole, total,
 } from '@/components/shared'
+import { HoldingsTable, allocColors } from '@/components/holdings-table'
+import { GoalCard } from '@/components/goal-card'
 
 const { fmt } = D
 
 /* =====================================================================
    6. Investments  (performance · holdings · goals · budgets)
    ===================================================================== */
-const allocColors = ['var(--brand)', 'var(--brand-2)', 'var(--accent-3)', '#a8a29e', '#d6d3d1']
 export default function InvestmentsPage() {
   const totalInv = D.holdings.reduce((s, h) => s + h.value, 0)
   const alloc = D.holdings.map((h, i) => ({ name: h.ticker, value: h.value, color: allocColors[i], pct: Math.round((h.value / totalInv) * 100) + '%' }))
@@ -33,34 +34,12 @@ export default function InvestmentsPage() {
       </div>
 
       {/* 2 · Holdings */}
-      <Card title="Holdings" className="flush">
-        <table className="table">
-          <thead><tr><th>Asset</th><th>Allocation</th><th>12-month trend</th><th className="r">Value</th><th className="r">Today</th></tr></thead>
-          <tbody>
-            {D.holdings.map((h, i) => (
-              <tr key={h.ticker}>
-                <td><div className="row gap"><span className="ticker">{h.ticker}</span><div className="tx-main"><b>{h.name}</b><span>{(h.value / 180).toFixed(2)} shares</span></div></div></td>
-                <td style={{ width: 200 }}><div className="row gap-s"><Progress value={h.value / totalInv} color={allocColors[i]} /><span className="muted sm">{alloc[i].pct}</span></div></td>
-                <td><Sparkline values={D.portfolio.map((p, j) => p.value + Math.sin(j * (i + 1)) * 4000)} color={h.change >= 0 ? '#2f9e5b' : '#e5484d'} /></td>
-                <td className="r num"><b>{fmt(h.value)}</b></td>
-                <td className="r"><Delta value={h.change} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Card>
+      <HoldingsTable />
 
       {/* 3 · Goals */}
       <Section title="Savings goals" action={<button className="link sm"><Icon name="plus" size={13} />New goal</button>}>
         <div className="grid three">
-          {D.goals.map((g) => (
-            <div key={g.name} className="card goal">
-              <div className="row between"><span className="goal-ic"><Icon name={g.icon} size={18} /></span><Ring value={g.saved / g.target} /></div>
-              <h3>{g.name}</h3>
-              <h2 className="money">{fmt(g.saved, whole)}<small> / {fmt(g.target, whole)}</small></h2>
-              <span className="muted sm">Target {g.due} · {fmt((g.target - g.saved) / 6, whole)}/mo to stay on track</span>
-            </div>
-          ))}
+          {D.goals.map((g) => <GoalCard key={g.name} goal={g} />)}
         </div>
       </Section>
 

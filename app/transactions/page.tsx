@@ -8,25 +8,19 @@ import {
   Page, Section, HeroStats, Stat, sparkOf, MerchantIcon, TxRow, TxList, BillList, CategoryBreakdown,
   BankCard, Tabs, Modal, Toast, Empty, Bars, Ring, Tips, whole, total,
 } from '@/components/shared'
+import { TransactionsTable, filterTransactions } from '@/components/transactions-table'
 
 const { fmt } = D
 
 /* =====================================================================
    3. Transactions  (summary · insights · table · breakdown)
    ===================================================================== */
-const PAGE = 8
 export default function TransactionsPage() {
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('All')
-  const [pg, setPg] = useState(0)
-  const cats = ['All', 'Income', 'Groceries', 'Dining', 'Shopping', 'Transport', 'Subscriptions']
-  const rows = D.transactions.filter((t) => (cat === 'All' || t.category === cat) && t.name.toLowerCase().includes(q.toLowerCase()))
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE))
-  const page = Math.min(pg, pages - 1)
-  const shown = rows.slice(page * PAGE, page * PAGE + PAGE)
+  const rows = filterTransactions(D.transactions, q, cat)
   const inflow = rows.filter((t) => t.amount > 0).reduce((s, t) => s + t.amount, 0)
   const outflow = rows.filter((t) => t.amount < 0).reduce((s, t) => s + t.amount, 0)
-  const reset = (f: () => void) => { f(); setPg(0) }
   return (
     <Page id="transactions" eyebrow="November 2026" title="Transactions" subtitle="Everything that moved in and out of your accounts."
       actions={<button className="btn glass"><Icon name="download" size={15} />Export CSV</button>}>
@@ -46,36 +40,7 @@ export default function TransactionsPage() {
       ]} />
 
       {/* 3 · Table */}
-      <Card className="flush">
-        <div className="toolbar">
-          <label className="search"><Icon name="search" size={16} /><input placeholder="Search merchants" value={q} onChange={(e) => reset(() => setQ(e.target.value))} /></label>
-          <div className="chips">{cats.map((c) => <button key={c} className={`chip ${c === cat ? 'on' : ''}`} onClick={() => reset(() => setCat(c))}>{c}</button>)}</div>
-        </div>
-        <table className="table">
-          <thead><tr><th>Merchant</th><th>Category</th><th>Account</th><th>Date</th><th>Status</th><th className="r">Amount</th></tr></thead>
-          <tbody>
-            {shown.map((t) => (
-              <tr key={t.id}>
-                <td><div className="row gap"><MerchantIcon category={t.category} size={34} /><b>{t.name}</b></div></td>
-                <td><span className="pill">{t.category}</span></td>
-                <td className="muted">{t.account}</td>
-                <td className="muted">{t.date}</td>
-                <td>{t.status === 'Pending' ? <span className="pill warn">Pending</span> : <span className="status-ok"><i />Posted</span>}</td>
-                <td className={`r num ${t.amount > 0 ? 'pos' : ''}`}>{t.amount > 0 ? '+' : ''}{fmt(t.amount)}</td>
-              </tr>
-            ))}
-            {!rows.length && <tr><td colSpan={6}><Empty icon="search" title="No matches" text="Try another search or category." /></td></tr>}
-          </tbody>
-        </table>
-        <div className="pager">
-          <span className="muted sm">Showing {rows.length ? page * PAGE + 1 : 0}–{Math.min(rows.length, (page + 1) * PAGE)} of {rows.length}</span>
-          <div className="row gap-s">
-            <button className="btn ghost sm" disabled={page === 0} onClick={() => setPg(page - 1)}>Previous</button>
-            {Array.from({ length: pages }, (_, i) => <button key={i} className={`page-n ${i === page ? 'on' : ''}`} onClick={() => setPg(i)}>{i + 1}</button>)}
-            <button className="btn ghost sm" disabled={page >= pages - 1} onClick={() => setPg(page + 1)}>Next</button>
-          </div>
-        </div>
-      </Card>
+      <TransactionsTable q={q} cat={cat} onSearch={setQ} onCategory={setCat} />
 
       {/* 4 · Breakdown */}
       <div className="grid main-split">

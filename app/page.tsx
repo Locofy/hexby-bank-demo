@@ -8,6 +8,8 @@ import {
   Page, Section, HeroStats, Stat, sparkOf, MerchantIcon, TxRow, TxList, BillList, CategoryBreakdown,
   BankCard, Tabs, Modal, Toast, Empty, Bars, Ring, Tips, whole, total,
 } from '@/components/shared'
+import { PromoCard } from '@/components/promo-card'
+import { QuickActions } from '@/components/quick-actions'
 import { AccountCard } from '@/components/account-card'
 
 const { fmt } = D
@@ -15,13 +17,6 @@ const { fmt } = D
 /* =====================================================================
    1. Overview
    ===================================================================== */
-const qaHue: Record<string, string> = {}
-const quickActions = [
-  ['plus', 'Add money', 'payments'], ['swap', 'Transfer', 'payments'], ['list', 'Statements', 'accounts'],
-  ['card', 'Pay card', 'cards'], ['lock', 'Freeze card', 'cards'], ['receipt', 'Pay bills', 'payments'],
-  ['globe', 'Send abroad', 'payments'], ['phone', 'Mobile top-up', 'payments'], ['chart', 'Invest', 'investments'],
-]
-
 export default function OverviewPage() {
   const router = useRouter()
   const go = (p: string) => router.push(p === 'overview' ? '/' : `/${p}`)
@@ -36,22 +31,11 @@ export default function OverviewPage() {
         {D.accounts.filter((a) => a.id !== 'cc').map((a) => (
           <AccountCard key={a.id} account={a} selected={acct === a.id} onSelect={() => setAcct(a.id)} />
         ))}
-        <div className="card offer">
-          <span className="offer-tag">For you</span>
-          <b className="offer-title">LSG Business Checking</b>
-          <p className="offer-text">Keep payroll and invoices separate. No monthly fee for 12 months.</p>
-          <button className="btn ghost sm offer-btn" onClick={() => go('accounts')}>Learn more</button>
-        </div>
+        <PromoCard onLearnMore={() => go('accounts')} />
       </div>
 
       {/* 2 · Quick actions */}
-      <Section title="Quick actions" action={<button className="link sm">Customise</button>}>
-        <div className="qa-grid">
-          {quickActions.map(([i, l, p]) => (
-            <button key={l} className="qa" style={{ '--qa': qaHue[l] ?? '#e5484d' } as CSSProperties} onClick={() => go(p)}><span><Icon name={i} size={18} /></span>{l}</button>
-          ))}
-        </div>
-      </Section>
+      <QuickActions onSelect={go} />
 
       {/* 3 · Money at a glance */}
       <div className="grid main-split">

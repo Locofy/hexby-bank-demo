@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode, type CSSProperties } from 'react'
 import * as D from '@/lib/data'
 import { Icon, Card, Delta, Progress, LineChart, Sparkline, Donut } from '@/components/ui'
 import { Logo } from '@/components/logo'
+import { PageHeader } from '@/components/page-header'
 
 const { fmt } = D
 export const whole: Intl.NumberFormatOptions = { maximumFractionDigits: 0 }
@@ -20,19 +21,7 @@ type PageProps = { id: string; eyebrow?: ReactNode; title: ReactNode; subtitle?:
 export function Page({ id, eyebrow, title, subtitle, actions, hero, children }: PageProps) {
   return (
     <div className={`page page-${id}`}>
-      <header className="page-hero">
-        <div className="page-in">
-          <div className="page-head">
-            <div>
-              {eyebrow && <span style={{ fontSize: '13px' }} className="eyebrow">{eyebrow}</span>}
-              <h1 className="display">{title}</h1>
-              {subtitle && <p className="hero-subtitle">{subtitle}</p>}
-            </div>
-            {actions && <div className="row gap-s">{actions}</div>}
-          </div>
-          {hero}
-        </div>
-      </header>
+      <PageHeader eyebrow={eyebrow} title={title} subtitle={subtitle} actions={actions} hero={hero} />
       <div className="page-in page-body">{children}</div>
     </div>
   )
@@ -119,18 +108,12 @@ export function CategoryBreakdown({ data = D.categories, label, limit }: { data?
   )
 }
 
-export function CardPattern() {
-  return (
-    <svg className="card-pattern" viewBox="0 0 300 180" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-      {[0, 1, 2, 3, 4, 5, 6].map((i) => <circle key={i} cx="300" cy="0" r={40 + i * 28} fill="none" stroke="#fff" strokeOpacity={0.09 - i * 0.01} />)}
-    </svg>
-  )
-}
-
 export function BankCard({ card, selected, onClick }: { card: D.BankCardData; selected?: boolean; onClick?: () => void }) {
   return (
     <button className={`bank-card ${card.theme} ${selected ? 'sel' : ''} ${card.frozen ? 'frozen' : ''}`} onClick={onClick}>
-      <CardPattern />
+      <svg className="card-pattern" viewBox="0 0 300 180" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => <circle key={i} cx="300" cy="0" r={40 + i * 28} fill="none" stroke="#fff" strokeOpacity={0.09 - i * 0.01} />)}
+      </svg>
       <div className="row between"><span className="card-brand"><Logo size={20} mono />LSG</span><span>{card.type}</span></div>
       <div className="chip-ic" />
       <div className="pan">•••• •••• •••• {card.last4}</div>
